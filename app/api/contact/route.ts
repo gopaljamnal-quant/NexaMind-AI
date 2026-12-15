@@ -1,4 +1,8 @@
 import {validate} from "@/lib/validation";
+import nodemailer from "nodemailer";
+
+export const runtime = "nodejs";
+
 const hits=new Map<string,number[]>();
 const reply=(message:string,status=200)=>Response.json({message},{status});
 export async function POST(req:Request){
@@ -9,8 +13,14 @@ let b:Record<string,string>;try{b=JSON.parse(raw)}catch{return reply("Invalid re
 if(!b||typeof b!=="object")return reply("Invalid request.",400);
 if(b.website)return reply("Enquiry not accepted.",400);
 const err=validate(b);if(err)return reply(err,400);
-const {RESEND_API_KEY:key,ENQUIRY_TO:to,ENQUIRY_FROM:from}=process.env;
-if(!key||!to||!from)return reply("Development mode: email is not configured, so your enquiry has NOT been sent.",503);
+const {GMAIL_USER:user,GMAIL_APP_PASSWORD:appPassword,ENQUIRY_TO:to}=process.env;
+if(!user||!appPassword||!to)return reply("Email is not configured, so your enquiry has NOT been sent.",503);
 const text=["name","business","email","phone","industry","service","budget","message"].map(k=>`${k}: ${b[k]||"-"}`).join("\n");
-try{const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({from,to,reply_to:b.email,subject:"New website enquiry",text})});if(!r.ok)throw 0}catch{return reply("Your enquiry could not be sent. Please try again later.",502)}
+try{
+const transporter=nodemailer.createTransport({service:"gmail",auth:{user,pass:appPassword.replace(/\s/g,"")}});
+await transporter.sendMail({from:user,to,replyTo:b.email,subject:"New website enquiry",text});
+}catch(error){
+console.error("Contact email delivery failed:",error instanceof Error?error.message:"Unknown error");
+return reply("Your enquiry could not be sent. Please try again later.",502);
+}
 return reply("Thank you. Your enquiry has been sent.")}

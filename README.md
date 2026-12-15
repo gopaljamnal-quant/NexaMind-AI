@@ -11,10 +11,12 @@ Next.js (App Router), TypeScript, Tailwind. Needs Node 20+. Open the folder in V
 Push to GitHub, import the repository in Vercel, add the variables from .env.example, deploy, then add your domain. Rebuild after changing NEXT_PUBLIC_ values.
 
 ## Credentials and details
-- Resend: RESEND_API_KEY, ENQUIRY_TO, ENQUIRY_FROM (verified domain). Without them the form says nothing was sent.
+- Gmail: GMAIL_USER, GMAIL_APP_PASSWORD, ENQUIRY_TO. Turn on Google 2-Step Verification, then create an App Password at https://myaccount.google.com/apppasswords; do not use your regular Gmail password. GMAIL_USER is the sending account and ENQUIRY_TO is the inbox that receives enquiries; they can be the same address.
 - Booking (e.g. Calendly): NEXT_PUBLIC_BOOKING_URL.
 - Email, LinkedIn, site URL: NEXT_PUBLIC_*. Founder biography: lib/content.ts.
 - Fill every [placeholder] in the privacy policy and terms.
+
+Add these email variables to `.env.local` for local development and to the deployment environment for production. Restart or redeploy after changing them. Do not commit or share the App Password.
 
 The rate limit is held in memory, so it is per server instance. Use a shared store or a firewall rule for stronger protection.
 
