@@ -1,0 +1,7 @@
+import Link from "next/link";
+import type {Metadata} from "next";
+export const meta=(title:string,description:string,path:string):Metadata=>({title,description,alternates:{canonical:path},openGraph:{title,description,url:path,siteName:"NexaMindi AI",locale:"en_GB",type:"website"},twitter:{card:"summary",title,description}});
+export const Head=({title,text}:{title:string;text:string})=><div className="bg-mist"><div className="wrap"><h1>{title}</h1><p className="mt-4 max-w-2xl text-lg">{text}</p></div></div>;
+export const Card=({title,text,href,items}:{title:string;text:string;href?:string;items?:string[]})=><div className="card"><h3 className="mb-2 text-lg">{title}</h3><p>{text}</p>{items&&<ul className="list mt-3">{items.map(i=><li key={i}>{i}</li>)}</ul>}{href&&<Link className="mt-3 inline-block font-bold text-blue underline" href={href}>Learn more<span className="sr-only"> about {title}</span></Link>}</div>;
+export const Faq=({q,a}:{q:string;a:string})=><details className="card my-2"><summary className="cursor-pointer font-bold">{q}</summary><p className="mt-2">{a}</p></details>;
+export const Cta=({title="Ready to Make Your Business Work Smarter?",service=""})=><section className="bg-navy"><div className="wrap text-center"><h2 className="!text-white">{title}</h2><Link className="btn" href={service?`/contact?service=${encodeURIComponent(service)}`:"/contact"}>Let’s Discuss Your Business Challenges</Link></div></section>;
